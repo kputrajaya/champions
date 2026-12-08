@@ -39,7 +39,7 @@ Status effects (tough, stunned, confused) are boolean flags on entities. Counter
 
 ### Sync
 
-Real-time multi-user sync via a custom PubSub WebSocket SDK loaded from `kputrajaya.github.io`. State changes broadcast to all connected clients in the same session.
+Real-time multi-user sync via a custom PubSub WebSocket SDK pinned to a commit and loaded from jsDelivr with SRI. State changes broadcast to all connected clients in the same session.
 
 ### Editing Pattern
 
