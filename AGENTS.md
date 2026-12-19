@@ -43,4 +43,4 @@ Real-time multi-user sync via a custom PubSub WebSocket SDK pinned to a commit a
 
 ### Editing Pattern
 
-All add/edit operations go through a modal: clicking edit deep-copies the target entity into `modal.data`, the user edits, then saves back. Deep copy utility prevents mutating live state before confirmation.
+Modal editing is intentionally live for simplicity: add handlers push a default entry immediately and open the modal on it; editing fields mutates that live entry directly; Delete removes the entry after the in-button confirmation. Do not introduce deep copies, Save/Cancel actions, or draft state for modal edits.
