@@ -279,13 +279,18 @@
                     </div>
                   </fieldset>
                 </template>
-                <div class="d-grid">
-                  <button
-                    class="btn btn-danger mb-3"
-                    x-show="selectorIndex !== null"
-                    @click="editDelete()"
-                    x-text="actionPrompted ? 'Confirm?' : 'Delete'"
-                  ></button>
+              </div>
+              <div class="modal-footer justify-content-between bg-secondary bg-opacity-25">
+                <button
+                  class="btn btn-danger btn-sm"
+                  type="button"
+                  x-show="!isNew && selectorIndex !== null"
+                  @click="editDelete()"
+                  x-text="actionPrompted ? 'Confirm?' : 'Delete'"
+                ></button>
+                <div class="ms-auto">
+                  <button class="btn btn-secondary btn-sm" type="button" @click="cancelEdit()">Cancel</button>
+                  <button class="btn btn-primary btn-sm ms-1" type="button" @click="saveEdit()">Save</button>
                 </div>
               </div>
             </div>

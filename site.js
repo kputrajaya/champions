@@ -84,6 +84,7 @@ document.addEventListener('alpine:init', () => {
       edited: {},
       selector: null,
       selectorIndex: null,
+      isNew: false,
       actionPrompted: false,
 
       // Computed
@@ -99,34 +100,65 @@ document.addEventListener('alpine:init', () => {
         this.state.firstPlayer = Math.floor(Math.random() * count);
       },
       addVillain() {
-        this.state.villain.minions.push(deepCopy(BASE.minion));
-        this.edit((s) => s.villain.minions, this.state.villain.minions.length - 1);
+        this.addEntity((s) => s.villain.minions, BASE.minion);
       },
       addSideScheme() {
-        this.state.sideSchemes.push(deepCopy(BASE.sideScheme));
-        this.edit((s) => s.sideSchemes, this.state.sideSchemes.length - 1);
+        this.addEntity((s) => s.sideSchemes, BASE.sideScheme);
       },
       addMinion(heroIndex) {
-        const list = this.state.heroes[heroIndex].minions;
-        list.push(deepCopy(BASE.minion));
-        this.edit((s) => s.heroes[heroIndex].minions, list.length - 1);
+        this.addEntity((s) => s.heroes[heroIndex].minions, BASE.minion);
       },
       addAlly(heroIndex) {
-        const list = this.state.heroes[heroIndex].allies;
-        list.push(deepCopy(BASE.ally));
-        this.edit((s) => s.heroes[heroIndex].allies, list.length - 1);
+        this.addEntity((s) => s.heroes[heroIndex].allies, BASE.ally);
       },
       addCard(heroIndex) {
-        const list = this.state.heroes[heroIndex].cards;
-        list.push(deepCopy(BASE.card));
-        this.edit((s) => s.heroes[heroIndex].cards, list.length - 1);
+        this.addEntity((s) => s.heroes[heroIndex].cards, BASE.card);
       },
-      edit(selector, selectorIndex = null) {
+      addEntity(selector, template) {
         this.selector = selector;
-        this.selectorIndex = selectorIndex;
-        this.rebindEdited();
+        this.selectorIndex = null;
+        this.isNew = true;
+        this.edited = deepCopy(template);
         this.actionPrompted = false;
         editModalRef.show();
+      },
+      edit(selector, selectorIndex = null) {
+        const collection = selector(this.state);
+        const target = selectorIndex === null ? collection : collection?.[selectorIndex];
+        if (!target) return;
+        this.selector = selector;
+        this.selectorIndex = selectorIndex;
+        this.isNew = false;
+        this.edited = deepCopy(target);
+        this.actionPrompted = false;
+        editModalRef.show();
+      },
+      saveEdit() {
+        const collection = this.selector ? this.selector(this.state) : null;
+        if (!collection) return;
+        if (this.isNew) {
+          const list = collection;
+          if (!Array.isArray(list)) return;
+          list.push(deepCopy(this.edited));
+        } else if (this.selectorIndex !== null) {
+          if (!Array.isArray(collection) || !collection[this.selectorIndex]) return;
+          collection.splice(this.selectorIndex, 1, deepCopy(this.edited));
+        } else {
+          const target = collection;
+          Object.keys(target).forEach((key) => delete target[key]);
+          Object.assign(target, deepCopy(this.edited));
+        }
+        editModalRef.hide();
+      },
+      cancelEdit() {
+        editModalRef.hide();
+      },
+      clearEdit() {
+        this.edited = {};
+        this.selector = null;
+        this.selectorIndex = null;
+        this.isNew = false;
+        this.actionPrompted = false;
       },
       editDecrease(prop) {
         if (!(prop in this.edited)) return;
@@ -142,18 +174,13 @@ document.addEventListener('alpine:init', () => {
         this.edited[prop] = safeValue;
       },
       editDelete() {
-        if (this.selectorIndex === null) return;
+        if (this.isNew || this.selectorIndex === null) return;
         if (!this.actionPrompted) {
           this.actionPrompted = true;
           return;
         }
         this.selector(this.state).splice(this.selectorIndex, 1);
         editModalRef.hide();
-      },
-      rebindEdited() {
-        let edited = this.selector ? this.selector(this.state) : null;
-        edited = edited && this.selectorIndex !== null ? edited[this.selectorIndex] : edited;
-        this.edited = edited || {};
       },
       cycle() {
         this.state.firstPlayer = (this.state.firstPlayer + 1) % this.state.heroes.length;
@@ -162,9 +189,7 @@ document.addEventListener('alpine:init', () => {
         const response = prompt('Reset game? Type "y" to continue.') || '';
         if (response.trim().toLowerCase() !== 'y') return;
         this.state = deepCopy(BASE.state);
-        this.edited = {};
-        this.selector = null;
-        this.selectorIndex = null;
+        this.clearEdit();
       },
       statusActive(item) {
         return item.tough || item.tough2 || item.stunned || item.stunned2 || item.confused || item.confused2;
@@ -172,13 +197,13 @@ document.addEventListener('alpine:init', () => {
 
       // Initialization
       init() {
+        document.getElementById('editModal')?.addEventListener('hidden.bs.modal', () => this.clearEdit());
         const ps = new PubSub({
           host: 'wss://pubsub.h.kvn.pt',
           appKey: 'champions',
           getData: () => this.state,
           setData: (data) => {
             this.state = data;
-            this.rebindEdited();
           },
         });
         this.$watch('state', ps.pub);
