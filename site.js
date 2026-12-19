@@ -98,28 +98,25 @@ document.addEventListener('alpine:init', () => {
         }
         this.state.firstPlayer = Math.floor(Math.random() * count);
       },
+      addEntity(selector, template) {
+        const list = selector(this.state);
+        list.push(deepCopy(template));
+        this.edit(selector, list.length - 1);
+      },
       addVillain() {
-        this.state.villain.minions.push(deepCopy(BASE.minion));
-        this.edit((s) => s.villain.minions, this.state.villain.minions.length - 1);
+        this.addEntity((s) => s.villain.minions, BASE.minion);
       },
       addSideScheme() {
-        this.state.sideSchemes.push(deepCopy(BASE.sideScheme));
-        this.edit((s) => s.sideSchemes, this.state.sideSchemes.length - 1);
+        this.addEntity((s) => s.sideSchemes, BASE.sideScheme);
       },
       addMinion(heroIndex) {
-        const list = this.state.heroes[heroIndex].minions;
-        list.push(deepCopy(BASE.minion));
-        this.edit((s) => s.heroes[heroIndex].minions, list.length - 1);
+        this.addEntity((s) => s.heroes[heroIndex].minions, BASE.minion);
       },
       addAlly(heroIndex) {
-        const list = this.state.heroes[heroIndex].allies;
-        list.push(deepCopy(BASE.ally));
-        this.edit((s) => s.heroes[heroIndex].allies, list.length - 1);
+        this.addEntity((s) => s.heroes[heroIndex].allies, BASE.ally);
       },
       addCard(heroIndex) {
-        const list = this.state.heroes[heroIndex].cards;
-        list.push(deepCopy(BASE.card));
-        this.edit((s) => s.heroes[heroIndex].cards, list.length - 1);
+        this.addEntity((s) => s.heroes[heroIndex].cards, BASE.card);
       },
       edit(selector, selectorIndex = null) {
         this.selector = selector;
