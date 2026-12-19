@@ -43,4 +43,4 @@ Real-time multi-user sync via a custom PubSub WebSocket SDK pinned to a commit a
 
 ### Editing Pattern
 
-Modal editing is intentionally live for simplicity: add handlers push a default entry immediately and open the modal on it; editing fields mutates that live entry directly; Delete removes the entry after the in-button confirmation. Do not introduce deep copies, Save/Cancel actions, or draft state for modal edits.
+Modal editing is intentionally live for simplicity: add handlers push a default entry immediately and open the modal on it; editing fields mutates that live entry directly; Delete removes the entry after the in-button confirmation. Use `addEntity(selector, template)` for add handlers instead of duplicating push/edit code. Do not introduce deep copies, Save/Cancel actions, or draft state for modal edits.
