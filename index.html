@@ -27,18 +27,11 @@
         <div class="card">
           <div class="card-body bg-secondary bg-opacity-25">
             <div class="mb-3 fw-semibold">To begin, how many heroes?</div>
-            <div class="d-grid mb-2">
-              <button class="btn btn-primary" type="button" @click="initHeroes(1)">1</button>
-            </div>
-            <div class="d-grid mb-2">
-              <button class="btn btn-primary" type="button" @click="initHeroes(2)">2</button>
-            </div>
-            <div class="d-grid mb-2">
-              <button class="btn btn-primary" type="button" @click="initHeroes(3)">3</button>
-            </div>
-            <div class="d-grid">
-              <button class="btn btn-primary" type="button" @click="initHeroes(4)">4</button>
-            </div>
+            <template x-for="count in maxHeroes" :key="count">
+              <div class="d-grid mb-2">
+                <button class="btn btn-primary" type="button" @click="initHeroes(count)" x-text="count"></button>
+              </div>
+            </template>
           </div>
         </div>
       </div>
