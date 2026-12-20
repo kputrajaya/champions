@@ -27,10 +27,6 @@ html {
 
 
 /* Overrides */
-.bg-light {
-  background-color: #eee !important;
-}
-
 .container {
   max-width: 992px;
 }
