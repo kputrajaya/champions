@@ -93,6 +93,7 @@ document.addEventListener('alpine:init', () => {
 
       // Methods
       initHeroes(count) {
+        if (this.state.heroes.length) return;
         for (let i = 0; i < count; i++) {
           this.state.heroes.push(deepCopy(BASE.hero));
         }
